@@ -1,0 +1,20 @@
+[project]
+name = "motion-atlas"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "aiohttp>=3.12",
+    "mjviser==0.0.17",
+    "mujoco-core==4.0.1",
+    "numpy>=2.3",
+    "scipy>=1.16",
+    "trimesh>=4.8.3",
+    "viser==1.1.1",
+]
+
+[dependency-groups]
+dev = ["pytest>=9", "ruff>=0.15"]
+media = ["pillow>=11", "pyopengl>=3.1.7", "glfw>=2.8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

@@ -1,0 +1,11 @@
+name,category,fps,frames,bvh,robot,source_frame_60hz
+High knees,Run,30,144,HighKnees_FR.bvh,HighKnees_FR.npz,4020
+Punch combinations,Upper body,30,144,Punch_FW.bvh,Punch_FW.npz,4368
+Alternating kicks,Footwork,30,144,Kick_FW.bvh,Kick_FW.npz,3252
+Waving walk,Upper body,30,144,Waving_FW.bvh,Waving_FW.npz,1176
+Left hop,Jump,30,144,LeftHop_FW.bvh,LeftHop_FW.npz,2160
+March,Walk,30,144,March_FW.bvh,March_FW.npz,720
+Crouched walk,Walk,30,144,Crouched_FW.bvh,Crouched_FW.npz,4272
+Aeroplane run,Run,30,144,Aeroplane_FR.bvh,Aeroplane_FR.npz,3192
+Clockwise spin,Turn,30,144,SpinClock_FW.bvh,SpinClock_FW.npz,4680
+Skipping,Jump,30,144,Skip_FW.bvh,Skip_FW.npz,4704
