@@ -1,12 +1,25 @@
 # Motion Atlas
 
-[English](README.md) · **简体中文** · [安装与启动](#安装与启动) · [选择动作](#选择动作) · [加载自己的数据](#加载自己的数据)
+[English](README.md) · **简体中文** · [安装与启动](#安装与启动) · [大库搜索](#大库搜索) · [选择动作](#选择动作) · [加载自己的数据](#加载自己的数据)
 
-从动作库挑选片段，在同一条时间轴上对照人体 BVH 骨架与 Unitree G1，再循环查看脚离地或落地的瞬间。工具使用 [mjviser](https://pypi.org/project/mjviser/)、[Viser](https://github.com/nerfstudio-project/viser) 和 [MuJoCo](https://github.com/google-deepmind/mujoco)，在本机运行。
+从动作库中挑选片段，用同一条时间轴对照人体 BVH 骨架与 Unitree G1，再循环查看起跳和落地的瞬间。Motion Atlas 基于 [mjviser](https://pypi.org/project/mjviser/)、[Viser](https://github.com/nerfstudio-project/viser) 和 [MuJoCo](https://github.com/google-deepmind/mujoco)，在本机运行。
 
-[![Motion Atlas 完整界面。左侧从 10 条动作中选中 Alternating kicks，中间对照人体和 G1，底部时间轴定位在第 72 帧。](docs/interface.png)](docs/interface.png)
+[![BONES-SEED 跨越障碍动作。在第 245 帧切换中英文，左侧保留 7 条筛选结果，当前动作和时间轴保持不变。](docs/atlas.gif)](docs/interface-zh.png)
 
-**左栏选片**，切换动作库、搜索和筛选。**中间看姿态**，用同一个视角比较人体和机器人。**底部看时序**，读取骨盆高度、拖动进度和标记循环区间。默认动作库内置 G1 模型和 **10 组配对动作**，每组 4.8 秒、30 Hz。
+**BONES-SEED** · [Motion Data by Bones Studio](https://bones.studio/) · [中文大图](docs/interface-zh.png) · [English screenshot](docs/interface.png)
+
+点击右上角 **EN** 或 **中文** 即可切换语言。页面保留当前筛选条件、页码、选中动作、播放位置和 A–B 区间。首次打开跟随浏览器语言，之后记住手动选择。动作名、类别和源数据标注保留原文。
+
+## 大库搜索
+
+以下动图录自本机的两个真实动作库。下拉菜单显示整库条数，列表上方显示筛选后的命中数，每页加载 **60 条**。搜索不区分大小写，空格分隔的词需要全部匹配动作名或类别，名称中的命中词会高亮。
+
+| BONES-SEED · G1 · 142,220 条 | LAFAN1 · 77 条 |
+| --- | --- |
+| ![输入 jump over obstacle，选择常规平地和原始方向，再按编号定位到一条动作。](docs/bones-zh.gif) | ![浏览 LAFAN1 第二页，输入 fallandgetup 和 subject5，点击选中跌倒起身动作。](docs/lafan-zh.gif) |
+| 搜索 `jump` 得到 **13,803** 条，补全为 `jump over obstacle` 后剩 **136** 条。选「常规平地」剩 **14** 条，再选「原始」剩 **7** 条。追加 `002 A415` 锁定 **1** 条。 | 先翻页浏览 **77** 条动作。搜索 `fall` 得到 **8** 条，补全为 `fallandgetup` 后剩 **6** 条。追加 `subject5` 后剩 **1** 条，点击即可载入。 |
+
+BONES-SEED 总数包含镜像，平地分类来自本机筛选表，实际条数以你的索引为准。已有[对应的本地索引](docs/datasets.md)时，运行 `uv run --locked python app.py --data "$HOME/Datasets/motions"`，即可打开 [BONES-SEED 跨障碍](http://127.0.0.1:8082/?lang=zh&source=BONES-SEED&support=keep&mirror=no&q=jump+over+obstacle)或 [LAFAN1 跌倒起身](http://127.0.0.1:8082/?lang=zh&source=LAFAN1&q=fallandgetup+subject5)。仓库提供界面录屏和 **10 组可直接播放的 100STYLE 配对样例**。BONES-SEED 和 LAFAN1 的原始数据及索引保留在本机。
 
 ## 安装与启动
 
@@ -19,13 +32,13 @@ uv sync --locked
 uv run --locked python app.py
 ```
 
-用支持 WebGL 的浏览器打开 [127.0.0.1:8082](http://127.0.0.1:8082/)，点击左侧动作，按**空格**播放。在终端按 **Ctrl+C** 停止服务。切换端口可在启动命令后加 `--port 8092`。连接同一服务的多个页面共享选片和播放进度。
+用支持 WebGL 的浏览器打开[默认界面](http://127.0.0.1:8082/)、[中文界面](http://127.0.0.1:8082/?lang=zh)或[英文界面](http://127.0.0.1:8082/?lang=en)，点击左侧动作，按**空格**播放。在终端按 **Ctrl+C** 停止服务。切换端口可在启动命令后加 `--port 8092`。连接同一服务的多个页面共享选片和播放进度。
 
 如果在远程机器上运行，在本地电脑执行 `ssh -N -L 8082:127.0.0.1:8082 user@host` 转发端口。服务只监听回环地址。
 
 ## 选择动作
 
-![选片界面实录。先选 Jump 类别，再输入 hop，点击 Left hop，随后拖动时间轴查看落地。](docs/choose-motion.gif)
+![选片界面实录。先选 Jump 类别，再输入 hop，点击 Left hop，随后拖动时间轴查看落地。](docs/choose-motion-zh.gif)
 
 用内置动作库跟着做一次，便能看清左栏筛选和右侧播放的关系。
 
@@ -46,13 +59,13 @@ uv run --locked python app.py
 
 | 展开 10 条动作 | 筛选 **Run** 类别 | 打开 **Aeroplane run** |
 | --- | --- | --- |
-| ![动作库抽屉展开，显示全部十条动作](docs/drawer.png) | ![选择跑步类别后显示高抬腿和展臂跑](docs/phone-filter.png) | ![点击展臂跑后返回窄屏对照画面](docs/phone-run.png) |
+| ![动作库抽屉展开，显示全部十条动作](docs/drawer-zh.png) | ![选择跑步类别后显示高抬腿和展臂跑](docs/phone-filter-zh.png) | ![点击展臂跑后返回窄屏对照画面](docs/phone-run-zh.png) |
 
 ## 姿态对照和区间回放
 
-![真实操作录屏。切换人体、机器人、对照和正视角，给交替踢腿动作设置 A–B 循环。](docs/playback.gif)
+![真实操作录屏。切换人体、机器人、对照和正视角，给交替踢腿动作设置 A–B 循环。](docs/playback-zh.gif)
 
-选择 **Alternating kicks**，依次切换「人体」「机器人」「对照」，再将右侧视角调到「正视」。在帧号框输入 `32`，按回车，再按 **B**。在第 `93` 帧重复操作，播放器开始循环高亮区间。再按一次 **B** 清除区间。暂停在第 `72` 帧即可复现首页截图中的踢腿姿态。
+选择 **Alternating kicks**，依次切换「人体」「机器人」「对照」，再将右侧视角调到「正视」。在帧号框输入 `32`，按回车，再按 **B**。在第 `93` 帧重复操作，播放器开始循环高亮区间。再按一次 **B** 清除区间。暂停在第 `72` 帧即可查看踢腿姿态。
 
 | 界面区域 | 用法 |
 | --- | --- |
@@ -99,10 +112,6 @@ uv run --locked python app.py --data ./demo
 | BONES-SEED | 可按**原始、镜像**筛选。加载逐条判定表后，左栏显示**全部、常规平地、依赖环境、待复核**四个分类及各自数量。 |
 | N2 | 可按窗口 ID 或动作名搜索。列表前缀显示窗口在原片中的起始时间，筛选标签沿用原片判定。 |
 
-![复核界面示例。左侧选中待复核和原始方向，列出两条动作，右侧显示选中的跳步动作和复核标签。](docs/review.png)
-
-上图用仓库中的 10 组 **100STYLE** 动作搭配临时判定表，将两条跳跃动作标为待复核，演示分类筛选。图中数量仅用于演示。仓库没有附带 BONES-SEED 原始动作或复核结论。
-
 点击帧数旁的分类标签，查看判定理由、原始标注和可疑时段。例如 120 Hz 的动作在 1.8 秒出现异常，可以直接跳到第 `216` 帧检查。仅浏览不会修改标签，记录决定的方法见[复核说明](docs/datasets.md#bones-seed-screening--平地筛选)。
 
 ## 测试与动图生成
@@ -112,7 +121,14 @@ uv run --locked pytest -q
 uv run --locked ruff check .
 ```
 
-上方选片和回放动图录自浏览器，添加了指针高亮并压缩了演示时长。下面三张动图使用相同动作文件离线渲染。
+可选的浏览器测试会启动独立的样例服务，检查语言切换、回放和移动端搜索。已有 Chromium 时可将 `MOTION_ATLAS_CHROMIUM` 指向可执行文件，跳过下面的安装命令。
+
+```sh
+uv run --locked --with playwright==1.65.2 playwright install chromium
+uv run --locked --with playwright==1.65.2 pytest -q tests/browser.py
+```
+
+上方界面动图由浏览器实录帧合成，添加了指针高亮并调整了播放节奏。下面三张动图使用仓库内的 100STYLE 片段离线渲染。
 
 <details>
 <summary>展开三张离线渲染动图和生成命令</summary>
@@ -129,4 +145,6 @@ uv run --locked ruff check .
 
 ## 数据来源
 
-人体动作取自 [Ian Mason 的 100STYLE](https://www.ianxmason.com/100style/)，使用 [Daniel Holden 重定向的 BVH 版本](https://github.com/orangeduck/100style-retarget)，适用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。示例经过片段截取、重采样和手指通道裁剪，再拟合为 G1 轨迹并生成动图。G1 模型来自 [mjlab](https://github.com/mujocolab/mjlab)。详见[署名及第三方许可](THIRD_PARTY.md)。
+BONES-SEED 界面演示使用 [Bones Studio 的动作数据](https://bones.studio/)，原始数据受 [BONES Motion Capture Dataset License Agreement](https://huggingface.co/datasets/bones-studio/seed/blob/main/LICENSE.md) 约束。LAFAN1 演示展示 [Ubisoft La Forge 的 LAFAN1](https://github.com/ubisoft/ubisoft-laforge-animation-dataset) 本地索引的检索过程。
+
+仓库内置的 10 组人体动作取自 [Ian Mason 的 100STYLE](https://www.ianxmason.com/100style/)，使用 [Daniel Holden 重定向的 BVH 版本](https://github.com/orangeduck/100style-retarget)，适用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。示例经过片段截取、重采样和手指通道裁剪，再拟合为 G1 轨迹并生成动图。G1 模型来自 [mjlab](https://github.com/mujocolab/mjlab)。详见[署名及第三方许可](THIRD_PARTY.md)。

@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Motion Atlas · 动作浏览器</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/static/style.css?v=2">
-<script defer src="/static/app.js?v=2"></script>
+<link rel="stylesheet" href="/static/style.css?v=3">
+<script defer src="/static/i18n.js?v=3"></script>
+<script defer src="/static/app.js?v=3"></script>
 </head>
 <body>
 <svg class="sprites" xmlns="http://www.w3.org/2000/svg">
@@ -39,7 +40,7 @@
     <div class="sourceLabel"><svg><use href="#layers"/></svg><label for="source">动作库</label><button id="reviewLink" hidden></button></div>
     <select id="source" aria-label="数据来源"></select>
     <div id="support" role="group" aria-label="平地训练筛选" hidden></div>
-    <div class="query"><svg><use href="#search"/></svg><input type="search" id="query" placeholder="搜索动作名称或类别" aria-label="搜索动作"></div>
+    <div class="query"><svg><use href="#search"/></svg><input type="search" id="query" maxlength="120" placeholder="搜索动作名称或类别" aria-label="搜索动作"></div>
     <div class="row"><select id="category" aria-label="类别"></select><select id="mirror" aria-label="镜像">
       <option value="">全部方向</option><option value="no">原始</option><option value="yes">镜像</option>
     </select></div>
@@ -58,6 +59,10 @@
       <button data-mode="human"><svg><use href="#human"/></svg>人体</button>
       <button data-mode="robot"><svg><use href="#robot"/></svg>机器人</button>
     </div>
+    <button id="language" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+      <span>EN</span>
+    </button>
   </header>
   <div id="viewport">
     <iframe id="scene" title="mjviser 3D 视图" allow="fullscreen"></iframe>

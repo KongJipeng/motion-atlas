@@ -11,7 +11,8 @@ function stamp(seconds, ms = false) {
     + (ms ? "." + String(t % 1000).padStart(3, "0") : "");
 }
 function notice(text) {
-  $("notice").textContent = text;
+  $("notice").dataset.message = text;
+  $("notice").textContent = t(text);
   $("notice").hidden = false;
   clearTimeout(noticeTimer);
   noticeTimer = setTimeout(() => $("notice").hidden = true, 4500);
@@ -22,7 +23,34 @@ function send(op, value, variant) {
 }
 const supportLabels = {keep:"常规平地",exclude:"依赖环境",review:"待复核"};
 const filtersBySource = new Map();
-let support = "";
+let support = "", listState = "loading";
+function screeningLabel(source, status) {
+  return (source === "N2" ? t("原片") + " · " : "") + t(supportLabels[status]);
+}
+function filterLabels() {
+  const reviewCount = sources["BONES-SEED"]?.screening?.review;
+  $("reviewLink").textContent = "BONES-SEED " + t("待复核") + " · " + count(reviewCount || 0);
+  const short = {keep:"Flat", exclude:"Assisted", review:"Review"};
+  for (const button of $("support").children) {
+    const key = button.dataset.support;
+    button.title = t(supportLabels[key] || "全部");
+    button.firstChild.data = language === "en" && key ? short[key] : button.title;
+  }
+  $("category").firstElementChild.textContent = t("全部类别");
+}
+function resultLabels() {
+  if (listState !== "ready") {
+    $("hits").textContent = t(listState === "loading" ? "读取索引中" : "动作索引读取失败");
+    return;
+  }
+  const prefix = support ? screeningLabel($("source").value, support) + " · " : "";
+  const unit = language === "en" ? (total === 1 ? " motion" : " motions") : " 个动作";
+  $("hits").textContent = prefix + count(total) + unit;
+  if (!total) $("list").firstElementChild.textContent = t("没有匹配的动作");
+  for (const row of $("list").querySelectorAll("button")) {
+    row.title = row.dataset.label + (row.hasAttribute("data-mirrored") ? " · " + t("镜像") : "");
+  }
+}
 function selectSupport(value) {
   support = value;
   for (const button of $("support").children) {
@@ -33,7 +61,6 @@ function selectSource(preset = new URLSearchParams()) {
   const id = $("source").value, source = sources[id];
   const reviewCount = sources["BONES-SEED"]?.screening?.review;
   $("reviewLink").hidden = !!source.screening || !reviewCount;
-  $("reviewLink").textContent = "BONES-SEED 待复核 · " + count(reviewCount || 0);
   $("support").hidden = !source.screening;
   $("support").replaceChildren();
   if (source.screening) {
@@ -56,6 +83,7 @@ function selectSource(preset = new URLSearchParams()) {
   $("mirror").hidden = !["N2", "BONES-SEED"].includes(id);
   $("mirror").value = !$("mirror").hidden && ["yes","no"].includes(preset.get("mirror")) ? preset.get("mirror") : "";
   $("query").value = preset.get("q") || "";
+  filterLabels();
   applyFilters(true);
 }
 function applyFilters(reveal = false) {
@@ -74,44 +102,65 @@ function applyFilters(reveal = false) {
   }
   if (url.href !== location.href) history.replaceState(null,"",url);
 }
+function queryPattern(query) {
+  const terms = query.slice(0, 120).trim().split(/\s+/).filter(Boolean).sort((a,b) => b.length - a.length);
+  const literals = terms.map(term => term.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&"));
+  return terms.length ? new RegExp("(" + literals.join("|") + ")", "i") : null;
+}
+function renderName(element, name, pattern) {
+  const parts = pattern ? name.split(pattern) : [name];
+  parts.forEach((part, index) => {
+    const target = index % 2 ? element.appendChild(document.createElement("mark")) : element;
+    for (const word of part.split(/(?<=_)/)) {
+      target.append(word);
+      if (word.endsWith("_")) target.append(document.createElement("wbr"));
+    }
+  });
+}
 async function search(reveal = false) {
   const id = ++requestId;
   const args = new URLSearchParams(filtersBySource.get($("source").value));
   args.set("offset",offset);
   $("list").replaceChildren();
-  $("hits").textContent = "读取索引中";
+  listState = "loading";
+  resultLabels();
   $("prev").disabled = $("next").disabled = true;
   try {
     const response = await fetch("/api/clips?" + args);
     const data = await response.json();
     if (requestId !== id) return;
     total = data.total;
-    const label = support ? (args.get("source") === "N2" ? "原片 · " : "") + supportLabels[support] + " · " : "";
-    $("hits").textContent = label + count(total) + " 个动作";
     $("page").textContent = (total ? offset / 60 + 1 : 0) + " / " + count(Math.ceil(total / 60));
     $("prev").disabled = !offset;
     $("next").disabled = offset + 60 >= total;
     const list = $("list");
-    if (!total) list.innerHTML = "<p>没有匹配的动作</p>";
+    if (!total) list.append(document.createElement("p"));
+    const pattern = queryPattern(args.get("q"));
     for (const a of data.items) {
       const button = document.createElement("button");
       button.dataset.id = a.id;
       button.dataset.source = args.get("source");
       button.innerHTML = '<svg><use href="#' + (a.robot ? a.human ? "pair" : "robot" : "human") + '"/></svg><span></span><small></small>';
       const text = ($("source").value === "N2" ? a.start + "s · " : "") + a.name;
-      button.querySelector("span").textContent = text;
+      renderName(button.querySelector("span"), text, pattern);
       button.querySelector("small").textContent = stamp(a.seconds);
-      button.title = text + " · " + a.category + (a.mirrored ? " · 镜像" : "");
+      button.dataset.label = text + " · " + a.category;
+      button.toggleAttribute("data-mirrored", a.mirrored);
       button.onclick = () => {
         if (!state.busy) send("load", a.id, a.id===clip.id ? clip.variant : "gmr");
         document.body.classList.remove("open");
       };
       list.append(button);
     }
+    listState = "ready";
+    resultLabels();
     list.scrollTop = 0;
     highlight(reveal);
   } catch {
-    if (requestId === id) $("hits").textContent = "动作索引读取失败";
+    if (requestId === id) {
+      listState = "error";
+      resultLabels();
+    }
   }
 }
 function highlight(reveal) {
@@ -120,8 +169,7 @@ function highlight(reveal) {
     button.classList.toggle("active", active);
     if (reveal && active) {
       const list = $("list");
-      const row = button.getBoundingClientRect().height + 2;
-      list.scrollTop = Math.max(0, Math.floor((button.offsetTop - list.offsetTop - list.clientHeight / 2) / row) * row);
+      list.scrollTop = button.offsetTop - list.offsetTop + (button.offsetHeight - list.clientHeight) / 2;
     }
   }
 }
@@ -174,17 +222,20 @@ function showFrame(f) {
   if (state.humanHeight != null) $("hz").textContent = state.humanHeight.toFixed(3);
   if (state.robotHeight != null) $("rz").textContent = state.robotHeight.toFixed(3);
 }
-function showClip() {
-  $("name").textContent = $("name").title = clip.name;
-  $("activeSource").textContent = sources[clip.source].label;
+function clipLabels() {
+  $("frames").textContent = count(clip.frames) + (language === "en" ? " frames" : " 帧");
   $("tag").hidden=!clip.screening;
   if(clip.screening) {
     $("tag").dataset.status=clip.screening.status;
-    $("tag").textContent=(clip.source==="N2"?"原片 · ":"")+supportLabels[clip.screening.status];
-    $("tag").title=clip.screening.reason;
+    $("tag").textContent = screeningLabel(clip.source, clip.screening.status);
+    $("tag").title = t(clip.screening.reason);
   }
+}
+function showClip() {
+  clipLabels();
+  $("name").textContent = $("name").title = clip.name;
+  $("activeSource").textContent = sources[clip.source].label;
   $("fps").textContent = clip.fps + " Hz";
-  $("frames").textContent = count(clip.frames) + " 帧";
   $("variant").hidden = !clip.alternate;
   $("variant").value = clip.variant;
   $("kind").textContent = clip.kind === "G1" ? "Unitree G1" : "Noetix N2";
@@ -214,10 +265,14 @@ function refresh() {
     segment.style.width = percent((state.b ?? state.a) - state.a);
   }
   mark.classList.toggle("active", state.a != null);
-  mark.textContent = state.a == null ? "A–B" : state.b == null ? "设终点" : "清除";
-  mark.title = state.a == null ? "标记区间起点 (B)" : state.b == null ?
-    "起点为第 " + state.a + " 帧，选择另一帧设为终点，原帧点击可取消" :
-    "清除区间 " + state.a + " – " + state.b + " 帧 (B)";
+  mark.textContent = state.a == null ? "A–B" : t(state.b == null ? "设终点" : "清除");
+  if (state.a == null) mark.title = t("标记区间起点 (B)");
+  else if (state.b == null) mark.title = language === "en"
+    ? "Start at frame " + state.a + ". Pick another frame to end or this one to cancel."
+    : "起点为第 " + state.a + " 帧，选择另一帧设为终点，原帧点击可取消";
+  else mark.title = language === "en"
+    ? "Clear loop from frame " + state.a + " to " + state.b + " (B)"
+    : "清除区间 " + state.a + " – " + state.b + " 帧 (B)";
   $("center").classList.toggle("active",state.center);
   $("gridBtn").classList.toggle("active",state.grid);
   $("loopBtn").classList.toggle("active",state.loop);
@@ -227,14 +282,32 @@ function refresh() {
   $("humanTag").hidden = $("hz").hidden = state.mode === "robot";
   $("robotTag").hidden = $("rz").hidden = state.mode === "human";
   for (const button of modes) button.classList.toggle("active",button.dataset.mode===state.mode);
-  $("status").classList.remove("off");
-  $("status").querySelector("span").textContent = state.center ? "根节点居中" : "保留位移";
+  $("status").querySelector("span").textContent = t($("status").classList.contains("off")
+    ? "正在重连" : state.center ? "根节点居中" : "保留位移");
 }
+$("language").onclick = () => {
+  language = language === "en" ? "zh" : "en";
+  const url = new URL(location.href);
+  url.searchParams.set("lang", language);
+  history.replaceState(null, "", url);
+  try { localStorage.setItem(languageKey, language); } catch {}
+  translatePage();
+  if (!$("notice").hidden) $("notice").textContent = t($("notice").dataset.message);
+  if (sources) filterLabels();
+  resultLabels();
+  if (clip) {
+    clipLabels();
+    refresh();
+  } else if ($("status").classList.contains("off")) {
+    $("status").querySelector("span").textContent = t("正在重连");
+  }
+};
 function connect() {
   socket = new WebSocket("ws://"+location.host+"/control");
   socket.onmessage = e => {
     const data = JSON.parse(e.data);
     if (data.error) return notice(data.error);
+    $("status").classList.remove("off");
     const last = state;
     state = data;
     if (state.sources) sources = state.sources;
@@ -242,7 +315,7 @@ function connect() {
       clip = state.clip;
       showClip();
       if (state.sources) {
-        $("source").replaceChildren(...Object.entries(sources).map(([k,v])=>new Option(v.label,k)));
+        $("source").replaceChildren(...Object.entries(sources).map(([k,v])=>new Option(v.label + " · " + count(v.size), k)));
         const preset = new URLSearchParams(location.search.replaceAll("&amp;", "&"));
         if (!preset.has("source") && !preset.has("support") && state.filters) {
           for (const [key,value] of Object.entries(state.filters)) preset.set(key,value);
@@ -258,7 +331,7 @@ function connect() {
   };
   socket.onclose = () => {
     $("status").classList.add("off");
-    $("status").querySelector("span").textContent = "正在重连";
+    $("status").querySelector("span").textContent = t("正在重连");
     setTimeout(connect,1000);
   };
 }
@@ -299,16 +372,16 @@ $("tag").onclick = $("details").onclick = () => {
   const paths = $("paths");
   paths.replaceChildren();
   for (const [label,v] of [["动作",clip.name],["类别",clip.category],
-      [clip.source==="N2"?"原片筛选结果（未独立评估 N2 窗口）":"平地训练筛选",clip.screening && (supportLabels[clip.screening.status]+" · "+clip.screening.reason)],
-      ["G1 轨迹 · 各项最长连续时段",clip.screening?.timing],
+      [clip.source==="N2"?"原片筛选结果（未独立评估 N2 窗口）":"平地训练筛选",clip.screening && (t(supportLabels[clip.screening.status])+" · "+t(clip.screening.reason))],
+      ["G1 轨迹 · 各项最长连续时段",t(clip.screening?.timing)],
       ["原始动作标注",clip.screening?.evidence],
       ["人体 BVH",clip.bvh],[clip.kind,clip.path],
       ["原片起点",clip.source==="N2" ? clip.start+" s" : ""],
-      ["帧率",clip.source==="SONIC" ? "按 50 Hz 播放（索引未标注）" : clip.fps+" Hz"],
-      ["快捷键","空格 播放或暂停　← / → 逐帧　B 标记区间　R 重置视角"]]) {
+      ["帧率",clip.source==="SONIC" ? t("按 50 Hz 播放（索引未标注）") : clip.fps+" Hz"],
+      ["快捷键",t("空格 播放或暂停　← / → 逐帧　B 标记区间　R 重置视角")]]) {
     if (!v) continue;
     const title=document.createElement("div"),value=document.createElement("code");
-    title.textContent=label;
+    title.textContent=t(label);
     value.textContent=v;
     paths.append(title,value);
   }

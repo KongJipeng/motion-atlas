@@ -1,6 +1,12 @@
 # Asset attribution
 
-## Motion excerpts and GIFs
+## Local library recordings
+
+The BONES-SEED screenshots and recordings show search results and a short rendered comparison. [Motion Data by Bones Studio](https://bones.studio/). Use of the underlying dataset is subject to the [BONES Motion Capture Dataset License Agreement](https://huggingface.co/datasets/bones-studio/seed/blob/main/LICENSE.md).
+
+The LAFAN1 recordings show the library panel searching a local index of [Ubisoft La Forge’s LAFAN1](https://github.com/ubisoft/ubisoft-laforge-animation-dataset). The dataset is distributed by Ubisoft under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). Neither dataset nor its index is included here.
+
+## Bundled motion excerpts and GIFs
 
 Credit **The 100STYLE Dataset — Ian Mason**. The [original dataset](https://www.ianxmason.com/100style/) and [Daniel Holden’s BVH retarget](https://github.com/orangeduck/100style-retarget) are available under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). See the [license text](https://creativecommons.org/licenses/by/4.0/legalcode).
 

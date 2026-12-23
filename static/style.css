@@ -33,9 +33,10 @@ input::placeholder{color:#85949f}
 .listtitle,.pages{justify-content:space-between;color:var(--gray);font-size:12px;padding:0 22px}
 .listtitle{height:37px;background:var(--paper);border-block:1px solid var(--line);flex:none}
 #list{flex:1;overflow:auto;padding:7px 9px;scrollbar-width:thin;scrollbar-color:#d7e0e4 transparent}
-#list button{width:100%;padding:11px 12px;gap:10px;font-size:13px;font-weight:500;min-height:43px;text-align:left;margin-bottom:2px}
+#list button{width:100%;padding:8px 12px;gap:10px;font-size:13px;font-weight:500;min-height:43px;text-align:left;margin-bottom:2px}
 #list button.active{font-weight:600}
-#list button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#list button span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:17px}
+#list mark{color:inherit;background:#ffedaf;border-radius:3px}
 #list button svg{width:15px;height:15px;color:#81959f}
 #list small{font:12px "SFMono-Regular",Consolas,monospace;color:var(--gray)}
 #list button.active svg,#list button.active small{color:var(--teal)}
@@ -44,9 +45,12 @@ input::placeholder{color:#85949f}
 main{flex:1}
 header{justify-content:space-between;padding:0 27px;height:80px;flex:none;gap:12px;border-bottom:1px solid var(--line)}
 .heading,.name{min-width:0}
+.heading{flex:1}
+#language{flex:none;border:1px solid var(--line);font-size:13px;font-weight:600;min-width:69px;min-height:38px}
+#language svg{width:16px;height:16px}
 h1{font-size:20px;margin:0;letter-spacing:-.4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #details{color:#8295a1;min-height:26px}
-.meta{gap:11px;font-size:12px;margin-top:4px;color:var(--gray)}
+.meta{white-space:nowrap;gap:11px;font-size:12px;margin-top:4px;color:var(--gray)}
 .meta i{width:3px;height:3px;border-radius:50%;background:#93a4ae}
 #activeSource{color:var(--teal);font-weight:600}
 .switch{padding:4px;background:#eef2f5;border-radius:11px;flex:none}
@@ -130,12 +134,12 @@ h2{font-size:18px;margin:0}
   body.open aside{transform:none}
   body.open #shade{position:fixed;inset:0;z-index:2}
   #exitMenu{margin-left:auto}
-  .heading{flex:1}
   #menu{background:var(--mint);color:var(--teal)}
 }
 @media(max-width:600px){
   header{flex-wrap:wrap;height:auto;padding:10px;gap:7px}
-  .switch{width:100%;padding:2px}
+  #language{min-width:58px;padding:0 5px;gap:4px}
+  .switch{order:1;width:100%;padding:2px}
   .switch button{flex:1;min-height:29px}
   .switch svg{display:block}
   .legend{top:13px;gap:10px}
@@ -178,3 +182,14 @@ h2{font-size:18px;margin:0}
 #tag[data-status="exclude"]{background:#ffebe5;color:#9b4027}
 #tag[data-status="review"]{background:#fff3d7;color:#85560e}
 @media(max-width:600px){.meta{gap:5px;font-size:11px}#tag{padding:1px 4px;font-size:10px}}
+
+@media(max-width:1110px){
+  .meta{gap:6px}
+  #frames,.meta i:last-of-type{display:none}
+}
+@media(max-width:700px){
+  .meta:has(#tag:not([hidden])) #fps,.meta:has(#tag:not([hidden])) i{display:none}
+}
+@media(max-width:450px){
+  #variant:not([hidden]){position:absolute;top:21px;right:0}
+}
