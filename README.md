@@ -1,12 +1,12 @@
 # Motion Atlas
 
-**English** · [简体中文](README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md) · [Install](#install-and-run) · [Pick a motion](#pick-a-motion) · [Use your own data](#use-your-own-data)
 
-Compare a human BVH skeleton with a Unitree G1 on the same timeline. Scrub to a foot strike, loop a few frames, or turn off root centering to inspect how far each body travels. Motion Atlas runs locally with [mjviser](https://pypi.org/project/mjviser/), [Viser](https://github.com/nerfstudio-project/viser) and [MuJoCo](https://github.com/google-deepmind/mujoco).
+Browse motions, compare a human BVH skeleton with a Unitree G1, and loop the moment a foot leaves the floor. The viewer runs locally with [mjviser](https://pypi.org/project/mjviser/), [Viser](https://github.com/nerfstudio-project/viser) and [MuJoCo](https://github.com/google-deepmind/mujoco).
 
-![High knees. The BVH skeleton and G1 move together above a synchronized pelvis height chart.](docs/comparison.gif)
+[![The live Motion Atlas interface. Alternating kicks is selected in the ten-clip library at left. The 3D view and height chart show frame 72.](docs/interface.png)](docs/interface.png)
 
-The repository includes the G1 model and **10 paired motions**. Each pair spans 144 frames at 30 Hz. The GIFs are offline renders of those same tracks, with the human pelvis in teal and G1 pelvis in blue on the chart.
+**Left** · Choose a library, filter the list and select a clip. **Center** · Inspect the two poses from the same camera. **Bottom** · Read the pelvis heights, scrub the timeline and mark a loop. The default library includes **10 paired motions** and the G1 model. Each clip lasts 4.8 seconds at 30 Hz.
 
 ## Install and run
 
@@ -23,25 +23,47 @@ Open [127.0.0.1:8082](http://127.0.0.1:8082/) in a WebGL-capable browser. Select
 
 For a remote machine, run the viewer there and forward the port from your laptop with `ssh -N -L 8082:127.0.0.1:8082 user@host`. The server listens on the loopback interface.
 
-## Inspect a motion
+## Pick a motion
 
-| Compare poses | Loop a kick |
+![Recording of the motion picker. Choose Jump, type hop, select Left hop, then drag the timeline.](docs/choose-motion.gif)
+
+Try the same search in the bundled library. The UI uses Chinese labels.
+
+1. Under **动作库** (library), keep **Motion Atlas · G1** selected. The list shows all ten clips with a track icon and duration.
+2. Change **全部类别** (all categories) to **Jump**. The list narrows to **Left hop** and **Skipping**.
+3. Type `hop` in **搜索动作名称或类别** (search). Only **Left hop** remains. The current pose stays on screen while you filter.
+4. Click **Left hop**. The highlighted row, title, frame count and height chart update together. Press **Space** to play, or drag the chart to inspect a landing.
+
+Clear the search **and** reset the category to see all ten clips. Search ignores case and matches every word against the name and category. Try `upper punch` for **Punch combinations**. Hover over a row for its full name and category. Larger libraries show 60 results per page.
+
+[Open the Jump list](http://127.0.0.1:8082/?source=Clips&category=Jump) · [Show Left hop](http://127.0.0.1:8082/?source=Clips&category=Jump&q=hop)
+
+These links work while the local server is running. Copy the address to share **filters**. Selecting a row controls playback for everyone on that server. Each library remembers its filters while you switch between sources.
+
+### On a narrow screen
+
+Tap the layers icon at the top left to open the library. Choose a category, then tap a motion. The drawer closes and the viewer loads your selection.
+
+| Browse all ten clips | Filter to **Run** | Open **Aeroplane run** |
+| --- | --- | --- |
+| ![Library drawer showing all ten motions](docs/drawer.png) | ![Run filter returning High knees and Aeroplane run](docs/phone-filter.png) | ![The selected motion in the narrow-screen viewer](docs/phone-run.png) |
+
+## Inspect and replay
+
+![Screen recording of the human, robot and paired views, front camera and A–B loop controls for Alternating kicks.](docs/playback.gif)
+
+Select **Alternating kicks**. Switch between **人体** (human), **机器人** (robot) and **对照** (pair). Choose **正视** (front). Enter frame `32`, press Enter and **B**, then repeat at `93`. Playback loops over the highlighted interval. Press **B** again to clear it. To reproduce the first screenshot, pause at frame `72`.
+
+| Area | Controls |
 | --- | --- |
-| ![A punch viewed as a human skeleton, a pair, and a robot from different angles](docs/views.gif) | ![Alternating kicks looping over frames 32 to 93 with the selected interval shaded](docs/loop.gif) |
-| Select **Punch combinations**. Switch between 人体 (human), 对照 (pair) and 机器人 (robot). Drag to orbit. | Select **Alternating kicks**. Enter frame 32, press Enter and **B**. Repeat at frame 93. Press **B** again to clear the loop. |
+| Title | **ⓘ** opens the category, source files, frame rate and available screening evidence. Press **Esc** to close. |
+| Camera | Choose 斜视 (oblique), 正视 (front) or 侧视 (side). Drag to orbit, right-drag to pan and scroll to zoom. **R** resets the view. |
+| Right toolbar | The crosshair toggles horizontal root centering. Turn it off to see travel from the starting point. The grid button toggles the floor. |
+| Pelvis height | Teal tracks the human and blue tracks G1, in metres. Drag the plot to seek. The graph is sampled and the numeric readouts follow the current frame. |
+| Playback | **Space** plays or pauses. **← / →** step one frame. Use the frame field for a zero-based index. Move focus out of text fields before using shortcuts. |
+| Loop and speed | **A–B** or **B** marks the two ends and clears them on the third press. The circular arrow toggles repeat. Choose a speed from 0.1× to 2×. |
 
-| Control | Action |
-| --- | --- |
-| Space · ← / → | Play or pause · step one frame |
-| Frame field or height chart | Enter a zero-based frame or drag the playhead |
-| B | Mark the start, mark the end, then clear the interval |
-| Speed menu | Slow down to 0.1× or speed up to 2× |
-| Drag · right-drag · wheel | Orbit · pan · zoom |
-| R | Reset the selected camera view |
-| Crosshair · grid | Toggle horizontal root centering · toggle the floor |
-| ⓘ beside the title | Inspect file paths, frame rate and any screening evidence |
-
-The interface uses Chinese labels. The height chart shows metres. Both tracks start at the horizontal origin and face along +X. Centering removes horizontal root travel on each frame while preserving height.
+Both tracks start at the horizontal origin facing +X. The viewer preserves vertical motion. A missing track disables the corresponding display modes.
 
 ## Use your own data
 
@@ -67,9 +89,21 @@ Replace `./demo` with your directory. The human loader reads Y-up BVH in centime
 
 The demo includes high knees, punches, kicks, waving, left-foot hops, marching, crouched walking, an aeroplane run, clockwise turns and skipping. The G1 trajectories are kinematic fits for visual comparison. No controller or hardware tracking is implied.
 
-## Optional dataset features
+## Dataset-specific controls
 
-See [dataset layouts and screening](docs/datasets.md) for LAFAN1, BONES-SEED, N2 and additional G1 sources. The flat-ground filters appear when you supply a BONES-SEED audit. Use only trusted local motion files, especially for legacy PKL inputs.
+The default demo opens one library. Other controls appear when you load [compatible local indexes](docs/datasets.md). Use only trusted files, especially for legacy PKL inputs.
+
+| Source | What to look for |
+| --- | --- |
+| LAFAN1 | With both G1 tracks available, use the **GMR / Instinct** selector beside the robot legend. Switching versions preserves the current frame and pauses playback. |
+| BONES-SEED | Choose **原始** (original) or **镜像** (mirror). With an audit, select **全部** (all), **常规平地** (flat ground), **依赖环境** (environment required) or **待复核** (pending review). |
+| N2 | Search by window ID or motion name. Each row shows its start time in the original clip. Screening labels apply to the source clip. |
+
+![Optional review UI with the original direction and pending-review filter selected. Two illustrative clips are listed.](docs/review.png)
+
+This screenshot uses a temporary audit over the ten **100STYLE** examples, with the two jumps marked for review to illustrate the controls. The counts are illustrative. No BONES-SEED motion files or screening decisions are included.
+
+Click the badge beside the frame count to inspect the reason, original annotation and any flagged time ranges. For example, at 120 Hz, enter frame `216` to inspect a warning at 1.8 seconds. [Recording a decision](docs/datasets.md#bones-seed-screening--平地筛选) is a separate step. Playback alone leaves the labels unchanged.
 
 ## Checks and media
 
@@ -78,7 +112,20 @@ uv run --locked pytest -q
 uv run --locked ruff check .
 ```
 
-To regenerate the GIFs on Linux with EGL and DejaVu fonts available, run `MUJOCO_GL=egl uv run --locked --group media python render_demos.py`. This writes to `docs/` without opening the viewer.
+The library and playback GIFs above were captured from the browser with a pointer highlight and condensed timing. The three motion studies below use an offline renderer with the same motion files.
+
+<details>
+<summary>View the three offline renders and regeneration command</summary>
+
+![High knees with synchronized pelvis height traces](docs/comparison.gif)
+
+| Punch combinations | Alternating kicks |
+| --- | --- |
+| ![A punch shown in human, paired and robot modes](docs/views.gif) | ![A looping kick excerpt](docs/loop.gif) |
+
+With EGL and DejaVu fonts on Linux, run `MUJOCO_GL=egl uv run --locked --group media python render_demos.py` to regenerate `comparison.gif`, `views.gif` and `loop.gif` in `docs/`.
+
+</details>
 
 ## Credits
 
